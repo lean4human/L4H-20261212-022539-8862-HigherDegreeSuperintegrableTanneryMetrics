@@ -24,6 +24,30 @@
           "value": "该分类刻画哪些旋转对称 Zoll 度量在指定次数具有独立的多项式守恒律，并纳入两个球极的光滑性条件。"
         }
       },
+      "review": {
+        "boundary_cases": "The profile hypotheses include both endpoints. In the existence side the integral extends smoothly through both poles. The test side asks for bounds near every polar covector in both charts, including the zero covector and derivative order zero. The degree range includes four.",
+        "correspondence": {
+          "conclusion": "At each degree a global independent integral exists if and only if some positive angular Fourier mode with nonzero equatorial data satisfies the terminal polar equation and the two pole tests.",
+          "correspondence": "The frozen proposition formulates the classification as an explicit test in radial quadratures and pole bounds. It uses the reduction to ordinary differential equations described in the source. Both directions of the proposed test are proof obligations.",
+          "definitions": "The normalized Zoll family uses a smooth odd profile with zero endpoint values and a positive radial factor. The kinetic Hamiltonian and rotational momentum define the two existing integrals.",
+          "hypotheses": "The proposition quantifies over every profile obeying the normal-form conditions and every natural degree from four upward. The extra integral is smooth on the full cotangent bundle and generically independent of the existing integrals.",
+          "reviewer": "site-review-IImGiUc6jhXUEMLjgitYvD4XN5QLRElL3bhD9hGwNns",
+          "scope": "Problem Forty-nine asks for an additional integral of degree at least four. The frozen target takes homogeneous degree and dense-open independence. Its convention allows multiplication of a lower-degree independent integral by powers of the angular momentum. The paper calls the local Valent examples irreducible and treats a product of a quadratic and a linear integral as trivial in the preceding cubic discussion. A least-degree or irreducibility condition in Problem Forty-nine would need a further source clarification.",
+          "source_statement": "Problem Forty-nine in the first preprint asks which Tannery metrics on the two-sphere are superintegrable with an additional polynomial first integral of degree at least four."
+        },
+        "dependencies": "The normal form is in the primary paper and credits Besse. The Fourier reduction follows the linear-integral approach that the source credits to Matveev and Shevchishin. The Lean target imports Mathlib and contains one proposition.",
+        "domains": "The profile is real valued on the closed cosine interval. Polar formulas use the open meridian interval and periodic angles, with separate cotangent charts covering each missing polar fiber.",
+        "evidence": {
+          "audit_sha256": "328cd1fc2c5800ffc649b2c3b30fc54800fcde29cbb22eef42dbe83937722578",
+          "owner_pull_request": 1,
+          "proposal_sha256": "77509ffbc841cab446a9814054fddf0dcd67d19018242c8ce5457701b1d60abe"
+        },
+        "nonvacuity": "The zero profile gives the normalized round sphere, so the profile assumptions are realized. Each degree from four upward is in scope. A positive mode and a nonzero equatorial vector exclude the constant angular mode and the zero integral.",
+        "preparer": "site-publication-a64a3218e592a76285cf998a61394c3f6572e152",
+        "reviewer": "site-review-IImGiUc6jhXUEMLjgitYvD4XN5QLRElL3bhD9hGwNns",
+        "source_sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9",
+        "target_digest": "f82cc7431c00b3af9288575b8fb70e449701b56a487c12f4f9cc33cc6ce17473"
+      },
       "source": {
         "authors": [
           "Alexey V. Bolsinov",
@@ -36,7 +60,7 @@
         "revision": "a64a3218e592a76285cf998a61394c3f6572e152",
         "sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "f82cc7431c00b3af9288575b8fb70e449701b56a487c12f4f9cc33cc6ce17473"
     }
   }
