@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Both endpoint values are included and give unit meridian factor at the poles. The angular coefficient vanishes at each pole with the required first-order behavior of its square root.",
+      "clause": "normalized-profile",
+      "conclusion": "The antecedent tannery selects the entire normalized family described by the normal form in the source paper.",
+      "definitions": "The meridian factor is one plus the profile evaluated at the cosine of the radius. The angular metric coefficient is the squared sine of the radius.",
+      "dependencies": "The profile predicate uses real cosine, an ordered real interval and smoothness on a set. Constant metric rescaling is absorbed by the source normalization.",
+      "hypotheses": "The profile is smooth on the closed interval, odd there, zero at each endpoint, and has positive meridian factor throughout the closed polar interval.",
+      "nonvacuity": "The zero profile satisfies every assumption and represents the round sphere discussed immediately after the source normal form.",
+      "quantifiers": "The universal profile variable ranges over real functions whose values on the closed cosine interval determine the normalized metric.",
+      "scope_and_credit": "Equations Fifty-five and Fifty-six give the normal form. Bolsinov, Konyaev and Matveev credit Besse for the description of this metric family.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The polar expression is used only away from the poles. Its apparent singularities at the endpoints are addressed in smooth cotangent charts.",
+      "clause": "hamiltonian-and-angular-momentum",
+      "conclusion": "The Lean flow derivative uses the radial speed, angular speed and rescaled radial-momentum acceleration obtained from the canonical Hamiltonian. The angular momentum has zero time derivative.",
+      "definitions": "In the rescaled radial momentum the kinetic Hamiltonian is half the sum of its square and the squared angular momentum divided by squared sine.",
+      "dependencies": "The inverse metric supplies the kinetic Hamiltonian. The rescaling of radial momentum cancels the term from differentiating the meridian factor in its time derivative.",
+      "hypotheses": "The meridian factor and sine are positive on the polar chart. Rotational symmetry makes the canonical angular momentum a first integral.",
+      "nonvacuity": "There are interior points with nonzero radial momentum, at which the Hamiltonian and the angular momentum have independent differentials.",
+      "quantifiers": "The polar field is tested at every interior radius, with arbitrary real angular representatives and arbitrary two-component momenta.",
+      "scope_and_credit": "The metric comes from the source normal form. The Hamiltonian and the field written in rescaled momentum are the coordinate expressions determined by that metric.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero radial momentum locus has empty interior. Density of the angular derivative test where the radial momentum is nonzero therefore captures dense-open independence, while separate chart extensions cover both omitted polar fibers.",
+      "clause": "global-independent-homogeneous-integral",
+      "conclusion": "The closure condition tests density of the open full-rank set in the polar region. This region is dense in the full cotangent bundle and the chart extensions supply a global integral.",
+      "definitions": "The polynomial is homogeneous in its two fiber variables. Off zero radial momentum, the Hamiltonian field and the angular coordinate direction generate the common kernel of the energy and angular momentum differentials. For a conserved function its angular derivative detects full rank there.",
+      "dependencies": "On the set with nonzero radial momentum, the Hamiltonian field and the angular direction span the common kernel of the energy differential and the angular momentum differential.",
+      "hypotheses": "The polar coefficients are smooth and periodic, their polynomial is conserved on the interior, and smooth extensions agree with it in both cotangent charts.",
+      "nonvacuity": "The angular derivative condition excludes functions that depend only on the energy and rotational momentum, as well as the zero polynomial.",
+      "quantifiers": "For each allowed profile and degree the witness consists of a smooth periodic coefficient for every monomial of that homogeneous degree.",
+      "scope_and_credit": "The source defines maximal superintegrability in dimension two through three independent polynomial integrals. The frozen exposition uses the standard homogeneous grading of geodesic integrals.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The angular factor in each punctured stereographic chart is the unit complex direction raised to the chosen integer frequency, so the formula respects the angle period.",
+      "clause": "positive-fourier-mode",
+      "conclusion": "Necessity requires a nonzero positive Fourier coefficient of a real global independent integral. Sufficiency must recover dense-open independence from the nonzero equatorial data and positive frequency for the conserved real mode.",
+      "definitions": "The real part of the angular exponential multiplied by the coefficient polynomial gives the real candidate integral for the chosen positive mode.",
+      "dependencies": "Fourier projection uses the circle action. The recurrence and smooth chart conditions remain proof obligations for the selected mode.",
+      "hypotheses": "Angular periodicity gives integer frequencies. Conservation is invariant under rotations and its coefficients in the polar chart depend only on the radius.",
+      "nonvacuity": "A positive frequency and a nonzero complex coefficient polynomial yield a real candidate with angular dependence for suitable angle and momentum.",
+      "quantifiers": "The criterion quantifies existentially over a positive integer frequency and a nonzero complex vector with one coordinate for each homogeneous monomial.",
+      "scope_and_credit": "The source attributes the linear-integral reduction to Matveev and Shevchishin. The positive-mode expression is the frozen formulation of that method.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first coefficient is constant and the second has only the angular predecessor. The oriented integral covers points on either side of the equator.",
+      "clause": "equatorial-recursion",
+      "conclusion": "Subtracting the oriented integral of the two specified terms from the initial value expresses the differential recurrence including both minus signs.",
+      "definitions": "The angular factor combines the imaginary unit, positive frequency and meridian factor over squared sine. The radial factor uses the cosine over cubed sine with the degree-dependent multiplier.",
+      "dependencies": "Coefficient comparison in the geodesic equation yields the triangular system. Lean uses a natural-number recursion and an interval integral against volume.",
+      "hypotheses": "The two negative-index coefficients are zero by conditional branches. The equator is interior and the integrands are regular along each closed subinterval from the equator to an interior radius.",
+      "nonvacuity": "The independent initial vector may be any nonzero complex vector of the prescribed length. Each radial coefficient equals its assigned initial value at the equator.",
+      "quantifiers": "For every index from zero through the degree, the recurrence constructs one radial coefficient from its equatorial value and the preceding two coefficients.",
+      "scope_and_credit": "The preprint describes reducing the polynomial integral equations to ordinary differential equations. The equatorial recursion specifies the particular test used in the frozen manuscript.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The terminal equation is imposed on the open meridian interval, including the equator where the cosine term vanishes. Both poles are handled by their own chart bounds.",
+      "clause": "terminal-coefficient",
+      "conclusion": "The recurrence cancels the coefficients carrying a positive power of the radial momentum. This terminal identity cancels the coefficient of the pure angular monomial of one degree higher.",
+      "definitions": "At the terminal index the radial multiplier is one. The identity combines the angular term at the highest index and the radial term at the preceding index.",
+      "dependencies": "The Lean radial factor at the terminal index simplifies to cosine divided by cubed sine, exactly as in the frozen displayed formula.",
+      "hypotheses": "Degree at least four makes the preceding index available. The entire identity is evaluated where sine is positive.",
+      "nonvacuity": "The terminal identity constrains the same nonzero equatorial data and therefore retains substantive compatibility after solving the lower equations.",
+      "quantifiers": "The terminal identity is required for every interior radius for the same frequency and initial vector chosen in the criterion.",
+      "scope_and_credit": "This terminal coefficient check is the additional compatibility required by the frozen implementation of the source reduction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the chart origin the coordinate transformation is read through its punctured neighborhood, and the associated integral must extend across the entire missing fiber.",
+      "clause": "two-stereographic-cotangent-charts",
+      "conclusion": "These coordinate changes express the same rescaled radial and canonical angular momenta used in the interior polynomial.",
+      "definitions": "The chart radius determines the polar radius with opposite radial orientation in the two charts. The radial covector uses the radial scalar product and the angular covector uses the planar rotation pairing.",
+      "dependencies": "The covector change is the transpose of the stereographic base-coordinate differential in the appropriate direction. The radial orientation accounts for the sign.",
+      "hypotheses": "The two formulas are used at nonzero chart base points, where the unit direction is defined and the radius and meridian denominators are positive.",
+      "nonvacuity": "Each chart contains every covector above its own polar base point and overlaps the regular polar region on a punctured neighborhood.",
+      "quantifiers": "The two Boolean cases represent the charts centered on the north and south poles, each with arbitrary chart coordinates and chart covectors.",
+      "scope_and_credit": "The stereographic charts implement the full-sphere scope of the source. The explicit chart formulas are part of the frozen coordinate model.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every fixed momentum is covered, including the zero covector. Conditioning on nonzero base position avoids evaluation at the point where polar coordinates degenerate.",
+      "clause": "all-orders-bounds-at-poles",
+      "conclusion": "The criterion requires bounds for every order for the same real mode. The equivalence requires a smooth extension across each polar fiber, with the converse resting on removability across a codimension-two slice.",
+      "definitions": "The bound concerns the norm of the iterated full Fréchet derivative of the real mode on the punctured chart, including the function itself at order zero.",
+      "dependencies": "Smooth extension gives local derivative bounds. The converse requires a smooth removable-singularity argument for the codimension-two polar fiber.",
+      "hypotheses": "The chart base is away from the origin while the full phase point is close to the chosen polar covector. The radial coefficient functions come from the equatorial recursion.",
+      "nonvacuity": "An order-zero bound alone leaves the higher-order extension obligations open, so the test has content at all derivative orders.",
+      "quantifiers": "For each chart, each derivative order and each fixed chart momentum there must be a positive neighborhood radius and a uniform bound within that neighborhood.",
+      "scope_and_credit": "The globally defined Zoll examples cited in the preprint motivate checking the entire sphere. The precise boundedness test is specified in the frozen manuscript.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The component conditions handle both poles and the degree threshold, while the classification ranges over all permitted profiles.",
+      "clause": "classification-both-directions",
+      "conclusion": "Necessity and sufficiency both have to be established. Existential quantification over the covered degrees then gives the class of profiles asked for in the paper.",
+      "definitions": "The left side expresses a globally smooth independent homogeneous first integral. The right side expresses feasibility of the explicit single-mode tests.",
+      "dependencies": "A proof must connect conservation, angular-mode extraction, the density rank condition and removal of the coordinate singularities in both directions.",
+      "hypotheses": "The profile assumptions precede the degree quantifier, and the first admissible degree is four. The right side retains the same metric and degree.",
+      "nonvacuity": "The biconditional relates the global dynamical condition to independently specified quadratures, a terminal identity and pole derivative tests.",
+      "quantifiers": "For every real profile satisfying the Tannery predicate and every natural degree at least four, the biconditional is asserted at that individual degree.",
+      "scope_and_credit": "Bolsinov, Konyaev and Matveev posed the original classification. The frozen criterion realizes the literal degree threshold with a homogeneous convention. The surrounding irreducible examples and the preceding cubic product convention leave a stricter interpretation of high degree as a source question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "77509ffbc841cab446a9814054fddf0dcd67d19018242c8ce5457701b1d60abe",
+  "repository": "lean4human/L4H-20261212-022539-8862-HigherDegreeSuperintegrableTanneryMetrics",
+  "reviewer_operation": "site-review-IImGiUc6jhXUEMLjgitYvD4XN5QLRElL3bhD9hGwNns",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The preprint gives the original classification question and its lower degree bound in Problem Forty-nine. Equations Fifty-five and Fifty-six fix the normalized metric, polar domain and profile restrictions. The maximal-superintegrability definition for two dimensions specifies three independent polynomial integrals. The nine manuscript clauses anchor the profile, the canonical flow, the global independent integral, the positive Fourier mode, the equatorial quadratures, the terminal identity, the charts, the derivative bounds and both directions of the classification. The degree is homogeneous and refers to the additional integral under the convention stated in the frozen manuscript. The paper credits the ordinary differential reduction and records examples. The precise pole test and its equivalence to existence are obligations of the frozen proposition.",
+  "source_digest": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9",
+  "target_id": "proposition"
+}
