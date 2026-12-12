@@ -56,10 +56,9 @@ def wishpool_target_prop : Prop :=
       (fun j previous n r =>
         if n = j then
           let initial : ℂ := if hj : j < m + 1 then c ⟨j, hj⟩ else 0
-          initial - intervalIntegral.integral (fun s : ℝ =>
+          initial - (∫ s in (Real.pi / 2)..r,
             (if 0 < j then angularFactor h k s * previous (j - 1) s else 0) +
             (if 1 < j then radialFactor m j s * previous (j - 2) s else 0))
-            MeasureTheory.volume (Real.pi / 2) r
         else previous n r)
       (m + 1)
   let boundedAtPole := fun (G : Phase → ℝ) =>
