@@ -33,11 +33,11 @@
         "locator": "Section Eight, subsection Two, page Fifty-three, Problem Forty-nine and equations Fifty-five and Fifty-six.",
         "path": "README.md",
         "prior_credit": "Besse described the normalized Tannery family. Matveev and Shevchishin gave the reduction using the linear integral. Valent constructed local high-degree examples and global odd-degree examples. The source credits Dullin and coauthors with completing the cubic case.",
-        "revision": "a64a3218e592a76285cf998a61394c3f6572e152",
-        "sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9"
+        "revision": "280d3caa2e59299fe8ad4737f957e1423f67d775",
+        "sha256": "694ed49dee52e0155a6ca4ecf3711d2baa5a7dbc31dc685cdcdb88feeec5250f"
       },
       "state": "preparing",
-      "target_digest": "f82cc7431c00b3af9288575b8fb70e449701b56a487c12f4f9cc33cc6ce17473"
+      "target_digest": "d4261ac1ed3a634b9b110a32ee9dc99538756c88dd14d2a6d5db1aaf8e70fda9"
     }
   }
 }
