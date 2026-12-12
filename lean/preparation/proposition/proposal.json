@@ -1,0 +1,125 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use the normalized rotationally symmetric Zoll family on $S^2$. In polar coordinates, $0\\le r\\le\\pi$ and $\\theta\\in\\mathbb R/2\\pi\\mathbb Z$, the metric is\n$$g_h=\\bigl(1+h(\\cos r)\\bigr)^2\\,dr^2+\\sin^2 r\\,d\\theta^2.$$\nHere $h:[-1,1]\\to\\mathbb R$ is smooth up to the endpoints, $h(-x)=-h(x)$ for every $x\\in[-1,1]$, $h(-1)=h(1)=0$, and $1+h(\\cos r)>0$ for every $r\\in[0,\\pi]$.",
+      "id": "normalized-profile",
+      "lean_fragment": "  let polar : Set ℝ := Set.Ioo 0 Real.pi\n  let meridian := fun (h : ℝ → ℝ) (r : ℝ) => 1 + h (Real.cos r)\n  let tannery := fun (h : ℝ → ℝ) =>\n    ContDiffOn ℝ ⊤ h (Set.Icc (-1) 1) ∧\n    (∀ x ∈ Set.Icc (-1) 1, h (-x) = -h x) ∧\n    h (-1) = 0 ∧ h 1 = 0 ∧\n    ∀ r ∈ Set.Icc 0 Real.pi, 0 < meridian h r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In canonical polar momenta,\n$$H=\\tfrac12\\left(\\frac{p_r^2}{(1+h(\\cos r))^2}+\\frac{p_\\theta^2}{\\sin^2 r}\\right),\\qquad L=p_\\theta.$$",
+      "id": "hamiltonian-and-angular-momentum",
+      "lean_fragment": "  let angleDerivative := fun (F : Phase → ℝ) (z : Phase) =>\n    deriv (fun θ => F ((z.1.1, θ), z.2)) z.1.2\n  let flowDerivative := fun (h : ℝ → ℝ) (F : Phase → ℝ) (z : Phase) =>\n    let r := z.1.1\n    let u := z.2.1\n    let v := z.2.2\n    (u / meridian h r) * deriv (fun s => F ((s, z.1.2), z.2)) r +\n      (v / Real.sin r ^ 2) * angleDerivative F z +\n      (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *\n        deriv (fun w => F (z.1, (w, v))) u",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The first integral is required on the entire cotangent bundle, including both poles. Functional independence means that $dH,dL,dF$ are linearly independent on a dense open set. The formal target uses homogeneous degree $m$ in the momenta.",
+      "id": "global-independent-homogeneous-integral",
+      "lean_fragment": "  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) =>\n    ∃ a : ℕ → Plane → ℝ,\n      (∀ j ∈ Finset.range (m + 1),\n        ContDiffOn ℝ ⊤ (a j) {q | q.1 ∈ polar} ∧\n        ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧\n      let F : Phase → ℝ := fun z =>\n        Finset.sum (Finset.range (m + 1)) (fun j =>\n          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)\n      (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ ⊤ G ∧\n        ∀ z : Phase, z.1 ≠ (0, 0) →\n          let q := chartCoordinates h north z\n          G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧\n      (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0) ∧\n      ({z : Phase | z.1.1 ∈ polar} ⊆\n        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0})",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The formal goal tests a criterion obtained by integrating the polar equations in each positive angular Fourier mode. Put $A(r)=1+h(\\cos r)$, $u=p_r/A(r)$ and $v=p_\\theta$. The mode of degree $m$ has the form\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$",
+      "id": "positive-fourier-mode",
+      "lean_fragment": "  let criterion := fun (h : ℝ → ℝ) (m : ℕ) =>\n    ∃ k : ℕ, 0 < k ∧\n      ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧\n        let a := coefficients h m k c\n        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧\n        ∀ north : Bool, boundedAtPole (fun z =>\n          let q := chartCoordinates h north z\n          let P := Finset.sum (Finset.range (m + 1)) (fun j =>\n            a j q.1 * Complex.ofReal (q.2.1 ^ (m - j) * q.2.2 ^ j))\n          (((chartDirection z.1) ^ k) * P).re)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prescribe $a_j(\\pi/2)=c_j$ for a nonzero vector $c\\in\\mathbb C^{m+1}$ and set $a_{-1}=a_{-2}=0$. For $0\\le j\\le m$, compute the coefficients successively from\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$",
+      "id": "equatorial-recursion",
+      "lean_fragment": "  let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>\n    Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)\n  let radialFactor := fun (m j : ℕ) (r : ℝ) =>\n    Complex.ofReal (((m + 2 - j : ℕ) : ℝ) * Real.cos r / Real.sin r ^ 3)\n  let coefficients := fun (h : ℝ → ℝ) (m k : ℕ) (c : Fin (m + 1) → ℂ) =>\n    Nat.rec (motive := fun _ => ℕ → ℝ → ℂ) (fun _ _ => 0)\n      (fun j previous n r =>\n        if n = j then\n          let initial : ℂ := if hj : j < m + 1 then c ⟨j, hj⟩ else 0\n          initial - intervalIntegral.integral (fun s : ℝ =>\n            (if 0 < j then angularFactor h k s * previous (j - 1) s else 0) +\n            (if 1 < j then radialFactor m j s * previous (j - 2) s else 0))\n            MeasureTheory.volume (Real.pi / 2) r\n        else previous n r)\n      (m + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Test the resulting functions for\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$",
+      "id": "terminal-coefficient",
+      "lean_fragment": "        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each stereographic cotangent chart also test that every derivative of the resulting real integral is locally bounded as the base point approaches the pole, for momenta near each fixed chart momentum. The classification asks whether this test succeeds for some $k$ and $c$ at each degree, and hence which $h$ pass at some degree $m\\ge 4$.",
+      "id": "two-stereographic-cotangent-charts",
+      "lean_fragment": "  let radius := fun (x : Plane) => Real.sqrt (x.1 ^ 2 + x.2 ^ 2)\n  let chartDirection := fun (x : Plane) =>\n    (Complex.ofReal x.1 + Complex.I * Complex.ofReal x.2) /\n      Complex.ofReal (radius x)\n  let chartCoordinates := fun (h : ℝ → ℝ) (north : Bool) (z : Phase) =>\n    let t := radius z.1\n    let r := if north = true then 2 * Real.arctan t else Real.pi - 2 * Real.arctan t\n    let sign : ℝ := if north = true then 1 else -1\n    let u := sign * (1 + t ^ 2) / (2 * t * meridian h r) *\n      (z.1.1 * z.2.1 + z.1.2 * z.2.2)\n    let v := -z.1.2 * z.2.1 + z.1.1 * z.2.2\n    (r, (u, v))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each stereographic cotangent chart also test that every derivative of the resulting real integral is locally bounded as the base point approaches the pole, for momenta near each fixed chart momentum. The classification asks whether this test succeeds for some $k$ and $c$ at each degree, and hence which $h$ pass at some degree $m\\ge 4$.",
+      "id": "all-orders-bounds-at-poles",
+      "lean_fragment": "  let boundedAtPole := fun (G : Phase → ℝ) =>\n    ∀ (n : ℕ) (p : Plane), ∃ ε B : ℝ, 0 < ε ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) → ‖z - ((0, 0), p)‖ < ε →\n        ‖iteratedFDeriv ℝ n G z‖ ≤ B\n  let criterion := fun (h : ℝ → ℝ) (m : ℕ) =>\n    ∃ k : ℕ, 0 < k ∧\n      ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧\n        let a := coefficients h m k c\n        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧\n        ∀ north : Bool, boundedAtPole (fun z =>\n          let q := chartCoordinates h north z\n          let P := Finset.sum (Finset.range (m + 1)) (fun j =>\n            a j q.1 * Complex.ofReal (q.2.1 ^ (m - j) * q.2.2 ^ j))\n          (((chartDirection z.1) ^ k) * P).re)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Classify the Tannery metrics on the two-sphere whose geodesic flow admits a third globally smooth first integral, polynomial in the momenta of degree $m\\ge 4$ and functionally independent of the geodesic Hamiltonian $H$ and the linear angular momentum $L$. Determine which profiles $h$ have this property. Give a necessary and sufficient criterion valid for every allowed profile and every such degree.",
+      "id": "classification-both-directions",
+      "lean_fragment": "  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → (hasIntegral h m ↔ criterion h m)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a64a3218e592a76285cf998a61394c3f6572e152",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition asks for a necessary and sufficient test at each homogeneous degree. It uses equatorial data in a positive angular Fourier mode, a final coefficient equation and local bounds of every derivative order in the two polar cotangent charts.",
+      "credit": "Alexey V. Bolsinov, Andrey Yu. Konyaev and Vladimir S. Matveev posed Problem Forty-nine. They cite Besse for the metric family, Matveev and Shevchishin for the reduction to ordinary differential equations, Valent for local higher-degree examples and some global odd-degree examples, and Dullin and colleagues for the cubic classification.",
+      "motivation": "Which rotationally symmetric Zoll metrics on the sphere admit an additional independent polynomial conservation law of degree at least four? Smoothness at each pole is part of asking for an integral on the whole cotangent bundle.",
+      "statement": "Classify the Tannery metrics on the two-sphere whose geodesic flow admits a third globally smooth first integral, polynomial in the momenta of degree $m\\ge 4$ and functionally independent of the geodesic Hamiltonian $H$ and the linear angular momentum $L$. Determine which profiles $h$ have this property. Give a necessary and sufficient criterion valid for every allowed profile and every such degree.\n\nThe formal goal tests a criterion obtained by integrating the polar equations in each positive angular Fourier mode. Put $A(r)=1+h(\\cos r)$, $u=p_r/A(r)$ and $v=p_\\theta$. The mode of degree $m$ has the form\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$\nPrescribe $a_j(\\pi/2)=c_j$ for a nonzero vector $c\\in\\mathbb C^{m+1}$ and set $a_{-1}=a_{-2}=0$. For $0\\le j\\le m$, compute the coefficients successively from\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$\nTest the resulting functions for\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$\nIn each stereographic cotangent chart also test that every derivative of the resulting real integral is locally bounded as the base point approaches the pole, for momenta near each fixed chart momentum. The classification asks whether this test succeeds for some $k$ and $c$ at each degree, and hence which $h$ pass at some degree $m\\ge 4$.",
+      "title": "Higher-degree superintegrable Tannery metrics on the sphere"
+    },
+    "zh": {
+      "contribution": "冻结命题要求对每个齐次次数给出充要判据。判据以正角向傅里叶模的赤道数据计算径向系数，并检验末项方程及两个球极余切坐标中各阶导数的局部有界性。",
+      "credit": "阿列克谢·博尔西诺夫、安德烈·科尼亚耶夫和弗拉基米尔·马特维耶夫提出第四十九题。原文引贝斯介绍度量族，引马特维耶夫和舍夫奇申说明常微分方程约化，记载瓦朗的局部高次例子及部分整体奇次例子，并将三次分类的完成归于杜林及合作者。",
+      "motivation": "球面上哪些旋转对称的 Zoll 度量存在次数至少为四的额外独立多项式守恒律？整体第一积分须在两个球极的余切纤维附近保持光滑。",
+      "statement": "分类二球面上的 Tannery 度量，确定哪些剖面 $h$ 的测地流存在第三个全局光滑的第一积分。该积分对动量是次数为 $m\\ge 4$ 的多项式，并与测地哈密顿量 $H$ 和线性角动量 $L$ 函数独立。给出适用于全部允许剖面与每个所涉次数的充要判据。\n\n形式化目标检验一个由逐个正角向傅里叶模积分极坐标方程得到的判据。记 $A(r)=1+h(\\cos r)$、$u=p_r/A(r)$、$v=p_\\theta$。次数为 $m$ 的单一角向模形如\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$\n取非零向量 $c\\in\\mathbb C^{m+1}$，设 $a_j(\\pi/2)=c_j$，并令 $a_{-1}=a_{-2}=0$。对 $0\\le j\\le m$，按次序积分下式求各系数\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$\n检验所得函数是否满足\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$\n在两个球极的球极投影余切坐标中，还需检验底点靠近极点、动量取在任一固定坐标动量附近时，所得实函数的各阶导数是否都局部有界。分类要确定每个次数是否存在通过检验的 $k$ 和 $c$，从而确定哪些 $h$ 在某个 $m\\ge 4$ 时通过检验。",
+      "title": "球面上具有高次积分的超可积 Tannery 度量"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-022539-8862-HigherDegreeSuperintegrableTanneryMetrics",
+  "review_scope": {
+    "boundary_cases": "The profile hypotheses include both endpoints. In the existence side the integral extends smoothly through both poles. The test side asks for bounds near every polar covector in both charts, including the zero covector and derivative order zero. The degree range includes four.",
+    "correspondence": {
+      "conclusion": "At each degree a global independent integral exists if and only if some positive angular Fourier mode with nonzero equatorial data satisfies the terminal polar equation and the two pole tests.",
+      "correspondence": "The frozen proposition formulates the classification as an explicit test in radial quadratures and pole bounds. It uses the reduction to ordinary differential equations described in the source. Both directions of the proposed test are proof obligations.",
+      "definitions": "The normalized Zoll family uses a smooth odd profile with zero endpoint values and a positive radial factor. The kinetic Hamiltonian and rotational momentum define the two existing integrals.",
+      "hypotheses": "The proposition quantifies over every profile obeying the normal-form conditions and every natural degree from four upward. The extra integral is smooth on the full cotangent bundle and generically independent of the existing integrals.",
+      "reviewer": "site-review-IImGiUc6jhXUEMLjgitYvD4XN5QLRElL3bhD9hGwNns",
+      "scope": "Problem Forty-nine asks for an additional integral of degree at least four. The frozen target takes homogeneous degree and dense-open independence. Its convention allows multiplication of a lower-degree independent integral by powers of the angular momentum. The paper calls the local Valent examples irreducible and treats a product of a quadratic and a linear integral as trivial in the preceding cubic discussion. A least-degree or irreducibility condition in Problem Forty-nine would need a further source clarification.",
+      "source_statement": "Problem Forty-nine in the first preprint asks which Tannery metrics on the two-sphere are superintegrable with an additional polynomial first integral of degree at least four."
+    },
+    "dependencies": "The normal form is in the primary paper and credits Besse. The Fourier reduction follows the linear-integral approach that the source credits to Matveev and Shevchishin. The Lean target imports Mathlib and contains one proposition.",
+    "domains": "The profile is real valued on the closed cosine interval. Polar formulas use the open meridian interval and periodic angles, with separate cotangent charts covering each missing polar fiber.",
+    "nonvacuity": "The zero profile gives the normalized round sphere, so the profile assumptions are realized. Each degree from four upward is in scope. A positive mode and a nonzero equatorial vector exclude the constant angular mode and the zero integral.",
+    "preparer": "site-publication-a64a3218e592a76285cf998a61394c3f6572e152",
+    "reviewer": "site-review-IImGiUc6jhXUEMLjgitYvD4XN5QLRElL3bhD9hGwNns",
+    "source_sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9",
+    "target_digest": "f82cc7431c00b3af9288575b8fb70e449701b56a487c12f4f9cc33cc6ce17473"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Alexey V. Bolsinov",
+      "Andrey Yu. Konyaev",
+      "Vladimir S. Matveev"
+    ],
+    "locator": "Section Eight, subsection Two, page Fifty-three, Problem Forty-nine and equations Fifty-five and Fifty-six.",
+    "path": "README.md",
+    "prior_credit": "Besse described the normalized Tannery family. Matveev and Shevchishin gave the reduction using the linear integral. Valent constructed local high-degree examples and global odd-degree examples. The source credits Dullin and coauthors with completing the cubic case.",
+    "revision": "a64a3218e592a76285cf998a61394c3f6572e152",
+    "sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9"
+  },
+  "source_digest": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9",
+  "sources": {
+    "README.md": {
+      "sha256": "16e49ff8227b9e99353c90aeacdd944ca108c5157ee0a6bbf4541cac15ebbdc9"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let Plane := ℝ × ℝ\n  let Phase := Plane × Plane\n  let polar : Set ℝ := Set.Ioo 0 Real.pi\n  let meridian := fun (h : ℝ → ℝ) (r : ℝ) => 1 + h (Real.cos r)\n  let tannery := fun (h : ℝ → ℝ) =>\n    ContDiffOn ℝ ⊤ h (Set.Icc (-1) 1) ∧\n    (∀ x ∈ Set.Icc (-1) 1, h (-x) = -h x) ∧\n    h (-1) = 0 ∧ h 1 = 0 ∧\n    ∀ r ∈ Set.Icc 0 Real.pi, 0 < meridian h r\n  let radius := fun (x : Plane) => Real.sqrt (x.1 ^ 2 + x.2 ^ 2)\n  let chartDirection := fun (x : Plane) =>\n    (Complex.ofReal x.1 + Complex.I * Complex.ofReal x.2) /\n      Complex.ofReal (radius x)\n  let chartCoordinates := fun (h : ℝ → ℝ) (north : Bool) (z : Phase) =>\n    let t := radius z.1\n    let r := if north = true then 2 * Real.arctan t else Real.pi - 2 * Real.arctan t\n    let sign : ℝ := if north = true then 1 else -1\n    let u := sign * (1 + t ^ 2) / (2 * t * meridian h r) *\n      (z.1.1 * z.2.1 + z.1.2 * z.2.2)\n    let v := -z.1.2 * z.2.1 + z.1.1 * z.2.2\n    (r, (u, v))\n  let angleDerivative := fun (F : Phase → ℝ) (z : Phase) =>\n    deriv (fun θ => F ((z.1.1, θ), z.2)) z.1.2\n  let flowDerivative := fun (h : ℝ → ℝ) (F : Phase → ℝ) (z : Phase) =>\n    let r := z.1.1\n    let u := z.2.1\n    let v := z.2.2\n    (u / meridian h r) * deriv (fun s => F ((s, z.1.2), z.2)) r +\n      (v / Real.sin r ^ 2) * angleDerivative F z +\n      (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *\n        deriv (fun w => F (z.1, (w, v))) u\n  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) =>\n    ∃ a : ℕ → Plane → ℝ,\n      (∀ j ∈ Finset.range (m + 1),\n        ContDiffOn ℝ ⊤ (a j) {q | q.1 ∈ polar} ∧\n        ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧\n      let F : Phase → ℝ := fun z =>\n        Finset.sum (Finset.range (m + 1)) (fun j =>\n          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)\n      (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ ⊤ G ∧\n        ∀ z : Phase, z.1 ≠ (0, 0) →\n          let q := chartCoordinates h north z\n          G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧\n      (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0) ∧\n      ({z : Phase | z.1.1 ∈ polar} ⊆\n        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0})\n  let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>\n    Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)\n  let radialFactor := fun (m j : ℕ) (r : ℝ) =>\n    Complex.ofReal (((m + 2 - j : ℕ) : ℝ) * Real.cos r / Real.sin r ^ 3)\n  let coefficients := fun (h : ℝ → ℝ) (m k : ℕ) (c : Fin (m + 1) → ℂ) =>\n    Nat.rec (motive := fun _ => ℕ → ℝ → ℂ) (fun _ _ => 0)\n      (fun j previous n r =>\n        if n = j then\n          let initial : ℂ := if hj : j < m + 1 then c ⟨j, hj⟩ else 0\n          initial - intervalIntegral.integral (fun s : ℝ =>\n            (if 0 < j then angularFactor h k s * previous (j - 1) s else 0) +\n            (if 1 < j then radialFactor m j s * previous (j - 2) s else 0))\n            MeasureTheory.volume (Real.pi / 2) r\n        else previous n r)\n      (m + 1)\n  let boundedAtPole := fun (G : Phase → ℝ) =>\n    ∀ (n : ℕ) (p : Plane), ∃ ε B : ℝ, 0 < ε ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) → ‖z - ((0, 0), p)‖ < ε →\n        ‖iteratedFDeriv ℝ n G z‖ ≤ B\n  let criterion := fun (h : ℝ → ℝ) (m : ℕ) =>\n    ∃ k : ℕ, 0 < k ∧\n      ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧\n        let a := coefficients h m k c\n        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧\n        ∀ north : Bool, boundedAtPole (fun z =>\n          let q := chartCoordinates h north z\n          let P := Finset.sum (Finset.range (m + 1)) (fun j =>\n            a j q.1 * Complex.ofReal (q.2.1 ^ (m - j) * q.2.2 ^ j))\n          (((chartDirection z.1) ^ k) * P).re)\n  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → (hasIntegral h m ↔ criterion h m)\n",
+    "state": "preparing",
+    "target_digest": "f82cc7431c00b3af9288575b8fb70e449701b56a487c12f4f9cc33cc6ce17473"
+  },
+  "target_id": "proposition"
+}
