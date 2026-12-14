@@ -1,0 +1,101 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use the normalized rotationally symmetric Zoll family on $S^2$. In polar coordinates, $0\\le r\\le\\pi$ and $\\theta\\in\\mathbb R/2\\pi\\mathbb Z$, the metric is\n$$g_h=\\bigl(1+h(\\cos r)\\bigr)^2\\,dr^2+\\sin^2 r\\,d\\theta^2.$$\nHere $h:[-1,1]\\to\\mathbb R$ is smooth up to the endpoints, $h(-x)=-h(x)$ for every $x\\in[-1,1]$, $h(-1)=h(1)=0$, and $1+h(\\cos r)>0$ for every $r\\in[0,\\pi]$.",
+      "id": "profiles",
+      "lean_fragment": "let polar : Set ℝ := Set.Ioo 0 Real.pi\n  let meridian := fun (h : ℝ → ℝ) (r : ℝ) => 1 + h (Real.cos r)\n  let tannery := fun (h : ℝ → ℝ) =>\n    ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) h (Set.Icc (-1) 1) ∧\n    (∀ x ∈ Set.Icc (-1) 1, h (-x) = -h x) ∧\n    h (-1) = 0 ∧ h 1 = 0 ∧\n    ∀ r ∈ Set.Icc 0 Real.pi, 0 < meridian h r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In canonical polar momenta,\n$$H=\\tfrac12\\left(\\frac{p_r^2}{(1+h(\\cos r))^2}+\\frac{p_\\theta^2}{\\sin^2 r}\\right),\\qquad L=p_\\theta.$$\nThe first integral is required on the entire cotangent bundle, including both poles. Functional independence means that $dH,dL,dF$ are linearly independent on a dense open set. The formal target uses homogeneous degree $m$ in the momenta.",
+      "id": "integrals",
+      "lean_fragment": "let angleDerivative := fun (F : Phase → ℝ) (z : Phase) =>\n    deriv (fun θ => F ((z.1.1, θ), z.2)) z.1.2\n  let flowDerivative := fun (h : ℝ → ℝ) (F : Phase → ℝ) (z : Phase) =>\n    let r := z.1.1\n    let u := z.2.1\n    let v := z.2.2\n    (u / meridian h r) * deriv (fun s => F ((s, z.1.2), z.2)) r +\n      (v / Real.sin r ^ 2) * angleDerivative F z +\n      (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *\n        deriv (fun w => F (z.1, (w, v))) u\n  let isHomogeneousIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>\n    (∃ a : ℕ → Plane → ℝ,\n      (∀ j ∈ Finset.range (m + 1),\n        ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) (a j) {q | q.1 ∈ polar} ∧\n        ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧\n      ∀ z : Phase, z.1.1 ∈ polar →\n        F z = Finset.sum (Finset.range (m + 1)) (fun j =>\n          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)) ∧\n    (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) G ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) →\n        let q := chartCoordinates h north z\n        G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧\n    (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Call a homogeneous first integral $F$ of degree $m$ irreducible if it is outside the real linear span of products $P Q$ of globally smooth homogeneous polynomial first integrals of positive degrees $d$ and $m-d$, with $0<d<m$. Factors need not be independent. Thus multiplying a lower-degree integral by a power of $L$ cannot qualify in this case. The formal parameter $\\mathrm{strict}$ takes both values. The value true imposes irreducibility on both sides of the criterion.",
+      "id": "irreducibility",
+      "lean_fragment": "let isIrreducibleIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>\n    ¬ ∃ (N : ℕ) (d : ℕ → ℕ) (P Q : ℕ → Phase → ℝ),\n      (∀ j < N, 0 < d j ∧ d j < m ∧\n        isHomogeneousIntegral h (d j) (P j) ∧ isHomogeneousIntegral h (m - d j) (Q j)) ∧\n      ∀ z : Phase, z.1.1 ∈ polar →\n        F z = Finset.sum (Finset.range N) (fun j => P j z * Q j z)\n  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>\n    ∃ F : Phase → ℝ, isHomogeneousIntegral h m F ∧\n      ({z : Phase | z.1.1 ∈ polar} ⊆\n        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0}) ∧\n      (strict = true → isIrreducibleIntegral h m F)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The formal goal tests a criterion obtained by integrating the polar equations in each positive angular Fourier mode. Put $A(r)=1+h(\\cos r)$, $u=p_r/A(r)$ and $v=p_\\theta$. The mode of degree $m$ has the form\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$\nPrescribe $a_j(\\pi/2)=c_j$ for a nonzero vector $c\\in\\mathbb C^{m+1}$ and set $a_{-1}=a_{-2}=0$. For $0\\le j\\le m$, compute the coefficients successively from\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$\nTest the resulting functions for\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$",
+      "id": "modes",
+      "lean_fragment": "let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>\n    Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)\n  let radialFactor := fun (m j : ℕ) (r : ℝ) =>\n    Complex.ofReal (((m + 2 - j : ℕ) : ℝ) * Real.cos r / Real.sin r ^ 3)\n  let coefficients := fun (h : ℝ → ℝ) (m k : ℕ) (c : Fin (m + 1) → ℂ) =>\n    Nat.rec (motive := fun _ => ℕ → ℝ → ℂ) (fun _ _ => 0)\n      (fun j previous n r =>\n        if n = j then\n          let initial : ℂ := if hj : j < m + 1 then c ⟨j, hj⟩ else 0\n          initial - (∫ s in (Real.pi / 2)..r,\n            (if 0 < j then angularFactor h k s * previous (j - 1) s else 0) +\n            (if 1 < j then radialFactor m j s * previous (j - 2) s else 0))\n        else previous n r)\n      (m + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each stereographic cotangent chart also test that every derivative of the resulting real integral is locally bounded as the base point approaches the pole, for momenta near each fixed chart momentum. For the irreducible case also require the real mode itself to be irreducible. Each classification asks whether this test succeeds for some $k$ and $c$ at each degree, and hence which $h$ pass at some degree $m\\ge 4$.",
+      "id": "classification",
+      "lean_fragment": "let boundedAtPole := fun (G : Phase → ℝ) =>\n    ∀ (n : ℕ) (p : Plane), ∃ ε B : ℝ, 0 < ε ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) → ‖z - ((0, 0), p)‖ < ε →\n        ‖iteratedFDeriv ℝ n G z‖ ≤ B\n  let criterion := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>\n    ∃ k : ℕ, 0 < k ∧\n      ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧\n        let a := coefficients h m k c\n        let mode : Phase → ℝ := fun z =>\n          let P := Finset.sum (Finset.range (m + 1)) (fun j =>\n            a j z.1.1 * Complex.ofReal (z.2.1 ^ (m - j) * z.2.2 ^ j))\n          (Complex.exp (Complex.I * Complex.ofReal ((k : ℝ) * z.1.2)) * P).re\n        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧\n        (∀ north : Bool, boundedAtPole (fun z =>\n          let q := chartCoordinates h north z\n          mode ((q.1, Complex.arg (chartDirection z.1)), q.2))) ∧\n        (strict = true → isIrreducibleIntegral h m mode)\n  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → ∀ strict : Bool,\n    (hasIntegral h m strict ↔ criterion h m strict)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f58e4aadd9aed4408e77b1608ba7e1bc926c1a37",
+  "reading": {
+    "en": {
+      "contribution": "Prove or disprove a Fourier mode criterion for each degree from four onward, including smoothness at both poles. Also test the version that excludes sums of products of lower-degree integrals.",
+      "credit": "Bolsinov, Konyaev and Matveev pose Problem 49. They cite Besse for the normal form, Matveev and Shevchishin for the reduction, Valent for examples and Dullin and coauthors for the cubic case.",
+      "motivation": "A rotationally symmetric Zoll sphere has conserved energy and angular momentum. Which such spheres also have an independent polynomial conservation law of higher degree?",
+      "statement": "Classify the Tannery metrics on the two-sphere whose geodesic flow admits a third globally smooth first integral, polynomial in the momenta of degree $m\\ge 4$ and functionally independent of the geodesic Hamiltonian $H$ and the linear angular momentum $L$. Determine which profiles $h$ have this property. Give the classification both for the question as worded and with the additional requirement that the integral be irreducible. Problem 49 mentions the degree explicitly and the discussion immediately following it highlights irreducible examples. Give a necessary and sufficient criterion valid for every allowed profile and every such degree.\n\nThe formal goal tests a criterion obtained by integrating the polar equations in each positive angular Fourier mode. Put $A(r)=1+h(\\cos r)$, $u=p_r/A(r)$ and $v=p_\\theta$. The mode of degree $m$ has the form\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$\nPrescribe $a_j(\\pi/2)=c_j$ for a nonzero vector $c\\in\\mathbb C^{m+1}$ and set $a_{-1}=a_{-2}=0$. For $0\\le j\\le m$, compute the coefficients successively from\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$\nTest the resulting functions for\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$\nIn each stereographic cotangent chart also test that every derivative of the resulting real integral is locally bounded as the base point approaches the pole, for momenta near each fixed chart momentum. For the irreducible case also require the real mode itself to be irreducible. Each classification asks whether this test succeeds for some $k$ and $c$ at each degree, and hence which $h$ pass at some degree $m\\ge 4$.",
+      "title": "Higher-degree superintegrable Tannery metrics on the sphere"
+    },
+    "zh": {
+      "contribution": "对四次及以上的每个次数，证明或否证包含两极光滑性要求的傅里叶模判据。另行检验排除低次积分乘积之和的版本。",
+      "credit": "Bolsinov、Konyaev 和 Matveev 提出第四十九题。他们引用 Besse 的标准形、Matveev 与 Shevchishin 的约化、Valent 的例子和 Dullin 等人的三次分类。",
+      "motivation": "旋转对称的 Zoll 球面已有能量和角动量两个守恒量。哪些球面还具有独立的高次多项式守恒量？",
+      "statement": "分类二球面上的 Tannery 度量，确定哪些剖面 $h$ 的测地流存在第三个全局光滑的第一积分。该积分对动量是次数为 $m\\ge 4$ 的多项式，并与测地哈密顿量 $H$ 和线性角动量 $L$ 函数独立。原文第四十九题明确指定了次数，紧接着的讨论还强调了不可约的例子。请分别按原问的字面条件和另加不可约要求的条件分类。给出适用于全部允许剖面与每个所涉次数的充要判据。\n\n形式化目标检验一个由逐个正角向傅里叶模积分极坐标方程得到的判据。记 $A(r)=1+h(\\cos r)$、$u=p_r/A(r)$、$v=p_\\theta$。次数为 $m$ 的单一角向模形如\n$$\\operatorname{Re}\\!\\left(e^{ik\\theta}\\sum_{j=0}^m a_j(r)u^{m-j}v^j\\right),\\qquad k\\in\\mathbb Z_{>0}.$$\n取非零向量 $c\\in\\mathbb C^{m+1}$，设 $a_j(\\pi/2)=c_j$，并令 $a_{-1}=a_{-2}=0$。对 $0\\le j\\le m$，按次序积分下式求各系数\n$$a_j'(r)=-\\frac{ik A(r)}{\\sin^2 r}a_{j-1}(r)-\\frac{(m+2-j)\\cos r}{\\sin^3 r}a_{j-2}(r).$$\n检验所得函数是否满足\n$$\\frac{ik A(r)}{\\sin^2 r}a_m(r)+\\frac{\\cos r}{\\sin^3 r}a_{m-1}(r)=0\\qquad (0<r<\\pi).$$\n在两个球极的球极投影余切坐标中，还需检验底点靠近极点、动量取在任一固定坐标动量附近时，所得实函数的各阶导数是否都局部有界。在不可约情形中还须检验所得的实模本身不可约。两种分类都要确定每个次数是否存在通过检验的 $k$ 和 $c$，从而确定哪些 $h$ 在某个 $m\\ge 4$ 时通过检验。",
+      "title": "球面上具有高次积分的超可积 Tannery 度量"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-022539-8862-HigherDegreeSuperintegrableTanneryMetrics",
+  "review_scope": {
+    "boundary_cases": "The smoothness assumption includes the profile endpoints. Pole chart tests use punctured neighborhoods of every momentum on each pole. Negative coefficient indices vanish.",
+    "correspondence": {
+      "conclusion": "For every degree at least four, test equivalence with a positive Fourier mode satisfying the terminal and pole conditions for each of the two versions.",
+      "correspondence": "The frozen target spells out the Hamiltonian vector field, angular density test, recursive coefficients and bounded derivatives. The extra polar mode test uses the same irreducibility predicate as the geometric side.",
+      "definitions": "The frozen text fixes homogeneous polynomial degree, functional independence, polar variables and stereographic cotangent charts. The stricter version excludes the real span of lower-degree products.",
+      "hypotheses": "The normalized smooth odd profile satisfies equations (55) and (56). The first integral is global and independent of energy and angular momentum.",
+      "reviewer": "site-review-hDfw2APjBVi_ebsJO7o--1fRnFhYWLMwmdyd-V3x_vw",
+      "scope": "The explicit equivalence is a proposed answer to the classification problem. The additional strict reading is distinguished from the literal question.",
+      "source_statement": "Problem 49 in arXiv 2611.39065v1 asks which Tannery metrics admit an additional first integral of degree at least four."
+    },
+    "dependencies": "Mathlib smooth order, complex exponential, derivatives, stereographic cotangent change and oriented interval integrals.",
+    "domains": "Real polar positions and momenta, complex mode data, positive integer frequencies and natural degrees from four onward.",
+    "nonvacuity": "The round sphere is allowed and degree four is tested. Independent integrals built from lower degrees illustrate why the strict reading is distinct.",
+    "preparer": "site-publication-f58e4aadd9aed4408e77b1608ba7e1bc926c1a37",
+    "reviewer": "site-review-hDfw2APjBVi_ebsJO7o--1fRnFhYWLMwmdyd-V3x_vw",
+    "source_sha256": "68802205df2820012acbc36874c28218b4c557cf8435d6dcf2c751931395230a",
+    "target_digest": "4179affa4470cf3cdd96867b02cff27126a09a0063eb650be25762b6a3c6a434"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Alexey V. Bolsinov",
+      "Andrey Yu. Konyaev",
+      "Vladimir S. Matveev"
+    ],
+    "locator": "Section Eight, subsection Two, page Fifty-three, Problem Forty-nine and equations Fifty-five and Fifty-six.",
+    "path": "README.md",
+    "prior_credit": "Besse described the normalized Tannery family. Matveev and Shevchishin gave the reduction using the linear integral. Valent constructed local high-degree examples and global odd-degree examples. The source credits Dullin and coauthors with completing the cubic case.",
+    "revision": "f58e4aadd9aed4408e77b1608ba7e1bc926c1a37",
+    "sha256": "68802205df2820012acbc36874c28218b4c557cf8435d6dcf2c751931395230a"
+  },
+  "source_digest": "68802205df2820012acbc36874c28218b4c557cf8435d6dcf2c751931395230a",
+  "sources": {
+    "README.md": {
+      "sha256": "68802205df2820012acbc36874c28218b4c557cf8435d6dcf2c751931395230a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let Plane := ℝ × ℝ\n  let Phase := Plane × Plane\n  let polar : Set ℝ := Set.Ioo 0 Real.pi\n  let meridian := fun (h : ℝ → ℝ) (r : ℝ) => 1 + h (Real.cos r)\n  let tannery := fun (h : ℝ → ℝ) =>\n    ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) h (Set.Icc (-1) 1) ∧\n    (∀ x ∈ Set.Icc (-1) 1, h (-x) = -h x) ∧\n    h (-1) = 0 ∧ h 1 = 0 ∧\n    ∀ r ∈ Set.Icc 0 Real.pi, 0 < meridian h r\n  let radius := fun (x : Plane) => Real.sqrt (x.1 ^ 2 + x.2 ^ 2)\n  let chartDirection := fun (x : Plane) =>\n    (Complex.ofReal x.1 + Complex.I * Complex.ofReal x.2) /\n      Complex.ofReal (radius x)\n  let chartCoordinates := fun (h : ℝ → ℝ) (north : Bool) (z : Phase) =>\n    let t := radius z.1\n    let r := if north = true then 2 * Real.arctan t else Real.pi - 2 * Real.arctan t\n    let sign : ℝ := if north = true then 1 else -1\n    let u := sign * (1 + t ^ 2) / (2 * t * meridian h r) *\n      (z.1.1 * z.2.1 + z.1.2 * z.2.2)\n    let v := -z.1.2 * z.2.1 + z.1.1 * z.2.2\n    (r, (u, v))\n  let angleDerivative := fun (F : Phase → ℝ) (z : Phase) =>\n    deriv (fun θ => F ((z.1.1, θ), z.2)) z.1.2\n  let flowDerivative := fun (h : ℝ → ℝ) (F : Phase → ℝ) (z : Phase) =>\n    let r := z.1.1\n    let u := z.2.1\n    let v := z.2.2\n    (u / meridian h r) * deriv (fun s => F ((s, z.1.2), z.2)) r +\n      (v / Real.sin r ^ 2) * angleDerivative F z +\n      (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *\n        deriv (fun w => F (z.1, (w, v))) u\n  let isHomogeneousIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>\n    (∃ a : ℕ → Plane → ℝ,\n      (∀ j ∈ Finset.range (m + 1),\n        ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) (a j) {q | q.1 ∈ polar} ∧\n        ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧\n      ∀ z : Phase, z.1.1 ∈ polar →\n        F z = Finset.sum (Finset.range (m + 1)) (fun j =>\n          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)) ∧\n    (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) G ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) →\n        let q := chartCoordinates h north z\n        G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧\n    (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0)\n  let isIrreducibleIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>\n    ¬ ∃ (N : ℕ) (d : ℕ → ℕ) (P Q : ℕ → Phase → ℝ),\n      (∀ j < N, 0 < d j ∧ d j < m ∧\n        isHomogeneousIntegral h (d j) (P j) ∧ isHomogeneousIntegral h (m - d j) (Q j)) ∧\n      ∀ z : Phase, z.1.1 ∈ polar →\n        F z = Finset.sum (Finset.range N) (fun j => P j z * Q j z)\n  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>\n    ∃ F : Phase → ℝ, isHomogeneousIntegral h m F ∧\n      ({z : Phase | z.1.1 ∈ polar} ⊆\n        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0}) ∧\n      (strict = true → isIrreducibleIntegral h m F)\n  let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>\n    Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)\n  let radialFactor := fun (m j : ℕ) (r : ℝ) =>\n    Complex.ofReal (((m + 2 - j : ℕ) : ℝ) * Real.cos r / Real.sin r ^ 3)\n  let coefficients := fun (h : ℝ → ℝ) (m k : ℕ) (c : Fin (m + 1) → ℂ) =>\n    Nat.rec (motive := fun _ => ℕ → ℝ → ℂ) (fun _ _ => 0)\n      (fun j previous n r =>\n        if n = j then\n          let initial : ℂ := if hj : j < m + 1 then c ⟨j, hj⟩ else 0\n          initial - (∫ s in (Real.pi / 2)..r,\n            (if 0 < j then angularFactor h k s * previous (j - 1) s else 0) +\n            (if 1 < j then radialFactor m j s * previous (j - 2) s else 0))\n        else previous n r)\n      (m + 1)\n  let boundedAtPole := fun (G : Phase → ℝ) =>\n    ∀ (n : ℕ) (p : Plane), ∃ ε B : ℝ, 0 < ε ∧\n      ∀ z : Phase, z.1 ≠ (0, 0) → ‖z - ((0, 0), p)‖ < ε →\n        ‖iteratedFDeriv ℝ n G z‖ ≤ B\n  let criterion := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>\n    ∃ k : ℕ, 0 < k ∧\n      ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧\n        let a := coefficients h m k c\n        let mode : Phase → ℝ := fun z =>\n          let P := Finset.sum (Finset.range (m + 1)) (fun j =>\n            a j z.1.1 * Complex.ofReal (z.2.1 ^ (m - j) * z.2.2 ^ j))\n          (Complex.exp (Complex.I * Complex.ofReal ((k : ℝ) * z.1.2)) * P).re\n        (∀ r ∈ polar,\n          angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧\n        (∀ north : Bool, boundedAtPole (fun z =>\n          let q := chartCoordinates h north z\n          mode ((q.1, Complex.arg (chartDirection z.1)), q.2))) ∧\n        (strict = true → isIrreducibleIntegral h m mode)\n  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → ∀ strict : Bool,\n    (hasIntegral h m strict ↔ criterion h m strict)\n",
+    "state": "preparing",
+    "target_digest": "4179affa4470cf3cdd96867b02cff27126a09a0063eb650be25762b6a3c6a434"
+  },
+  "target_id": "proposition"
+}
