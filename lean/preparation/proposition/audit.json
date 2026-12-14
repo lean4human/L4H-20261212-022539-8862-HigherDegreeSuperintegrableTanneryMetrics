@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The smooth order in WithTop ENat is the embedded top of ENat, including one-sided endpoint conditions. The outer top would require analyticity.",
+      "clause": "profiles",
+      "conclusion": "The admissible profiles coincide with equations (55) and (56).",
+      "definitions": "A is one plus h of the cosine of r. The angular radius is the sine of r.",
+      "dependencies": "Real cosine and Mathlib ContDiffOn at smooth order.",
+      "hypotheses": "Smooth on the closed interval, odd there, zero at both ends and with strictly positive A throughout.",
+      "nonvacuity": "The zero function gives the round metric.",
+      "quantifiers": "For all real functions h, using only values on the closed interval from minus one to one.",
+      "scope_and_credit": "Bolsinov, Konyaev and Matveev, section 8.2, page 53, following Besse.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The omitted poles have smooth cotangent chart extensions. The meridian, angular and fiber variables in the chart come from the stereographic cotangent change of variables.",
+      "clause": "integrals",
+      "conclusion": "At u nonzero the derivatives with respect to u, v and the angle give a nonzero minor exactly when the angular derivative is nonzero. The closure condition in hasIntegral enforces density on the open polar chart.",
+      "definitions": "The rescaled radial momentum u equals the canonical radial momentum divided by A. The angular momentum v is unchanged. The Hamilton equations yield the three terms in flowDerivative.",
+      "dependencies": "Differentiation in the scaled polar coordinates and the two signs of chartCoordinates.",
+      "hypotheses": "The polynomial is homogeneous in u and v, smooth and periodic in the base, and constant along the geodesic flow.",
+      "nonvacuity": "On the round sphere an angular momentum about a transverse axis raised to the given degree has the required independence on a dense open set.",
+      "quantifiers": "For each profile and degree the existence side seeks one real function F with smooth periodic coefficients and a smooth extension in each pole chart.",
+      "scope_and_credit": "Section 8.1 supplies the independence convention. The statement concerns global first integrals for geodesic flows in section 8.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One summand detects multiplication by a positive power of angular momentum. The empty sum only represents zero.",
+      "clause": "irreducibility",
+      "conclusion": "With strict true, the integral is outside the linear span of all such products. With strict false the independence condition still applies.",
+      "definitions": "Each factor must be a global homogeneous polynomial first integral. Scalar multipliers can be absorbed into one factor.",
+      "dependencies": "The same isHomogeneousIntegral tests both factors. Equality on the polar chart determines their smooth extensions.",
+      "hypotheses": "Both positive degrees are below m. No independence assumption is made on either factor.",
+      "nonvacuity": "The angular momentum and its powers supply nonempty factor classes. A nonzero product that is independent can still be excluded.",
+      "quantifiers": "The strict test forbids every finite sum, allowing a separate positive split of the degree for each term.",
+      "scope_and_credit": "Problem 49 gives a degree threshold. The adjoining discussion of Valent and the trivial cubic example on page 51 motivate the additional, explicitly separated test.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The guards omit the negative indices. An oriented interval integral also handles radii below the equator.",
+      "clause": "modes",
+      "conclusion": "The final constraint in criterion is the last recurrence with index m plus one. The radial multiplier is then one times the geometric factor.",
+      "definitions": "The angular and radial factors encode the two off-diagonal terms of the recurrence for the positive Fourier mode.",
+      "dependencies": "Oriented interval integration, finite recursion and the real part of the complex exponential.",
+      "hypotheses": "Start each coefficient at its own equatorial value and integrate with the indicated minus sign.",
+      "nonvacuity": "The first entry may be one. It then stays one on the open interval before the terminal and polar tests.",
+      "quantifiers": "Choose a positive integer k and a nonzero complex vector with m plus one entries, then compute indices zero through m in order.",
+      "scope_and_credit": "The frozen statement proposes a concrete criterion based on the reduction suggested on page 53 and credited there to Matveev and Shevchishin.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order zero is included, the pole fiber itself is excluded from the bound and the radius may depend on order and momentum. Both pole orientations occur.",
+      "clause": "classification",
+      "conclusion": "The target asserts equivalence to the existence of an independent global integral, with the same strict test on the candidate mode when requested.",
+      "definitions": "A mode is the real part of the positive frequency exponential times the homogeneous polynomial with recursively computed coefficients.",
+      "dependencies": "Stereographic charts, iterated derivatives, the polar recurrence and the independent lower-degree factor test.",
+      "hypotheses": "The terminal constraint holds throughout the polar interval. For both charts and every derivative order and pole momentum require a local bound off the pole.",
+      "nonvacuity": "Degree four and the round profile are included. Nonzero initial data and positive frequency rule out the identically zero mode.",
+      "quantifiers": "For every admissible profile, every integer degree at least four and each Boolean value, test both implications.",
+      "scope_and_credit": "The equivalence is the formal question to establish or refute. Neither the ODE reduction nor previous cubic results are credited as a proof of this classification.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ddda86c53be9d35393aef9ff61989b2d68335d2b6ad4907936bdc5b9467315c5",
+  "repository": "lean4human/L4H-20261212-022539-8862-HigherDegreeSuperintegrableTanneryMetrics",
+  "reviewer_operation": "site-review-hDfw2APjBVi_ebsJO7o--1fRnFhYWLMwmdyd-V3x_vw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The manuscript includes the question, the normalized family, smoothness at both poles, momentum degree, the independent first integral and the proposed mode criterion. The two readings preserve the degree-only wording and address the immediately following discussion of irreducible examples. The submitted proposition asks for an equivalence and does not assume the proposed classification.",
+  "source_digest": "68802205df2820012acbc36874c28218b4c557cf8435d6dcf2c751931395230a",
+  "target_id": "proposition"
+}
