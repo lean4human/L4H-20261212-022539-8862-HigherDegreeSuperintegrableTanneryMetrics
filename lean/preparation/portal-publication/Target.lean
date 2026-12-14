@@ -32,21 +32,30 @@ def wishpool_target_prop : Prop :=
       (v / Real.sin r ^ 2) * angleDerivative F z +
       (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *
         deriv (fun w => F (z.1, (w, v))) u
-  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) =>
-    ∃ a : ℕ → Plane → ℝ,
+  let integral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
+    (∃ a : ℕ → Plane → ℝ,
       (∀ j ∈ Finset.range (m + 1),
         ContDiffOn ℝ ⊤ (a j) {q | q.1 ∈ polar} ∧
         ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧
-      let F : Phase → ℝ := fun z =>
-        Finset.sum (Finset.range (m + 1)) (fun j =>
-          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)
-      (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ ⊤ G ∧
-        ∀ z : Phase, z.1 ≠ (0, 0) →
-          let q := chartCoordinates h north z
-          G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧
-      (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0) ∧
+      ∀ z : Phase, z.1.1 ∈ polar →
+        F z = Finset.sum (Finset.range (m + 1)) (fun j =>
+          a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)) ∧
+    (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ ⊤ G ∧
+      ∀ z : Phase, z.1 ≠ (0, 0) →
+        let q := chartCoordinates h north z
+        G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧
+    (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0)
+  let irreducible := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
+    ¬ ∃ (N : ℕ) (d : ℕ → ℕ) (P Q : ℕ → Phase → ℝ),
+      (∀ j < N, 0 < d j ∧ d j < m ∧
+        integral h (d j) (P j) ∧ integral h (m - d j) (Q j)) ∧
+      ∀ z : Phase, z.1.1 ∈ polar →
+        F z = Finset.sum (Finset.range N) (fun j => P j z * Q j z)
+  let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>
+    ∃ F : Phase → ℝ, integral h m F ∧
       ({z : Phase | z.1.1 ∈ polar} ⊆
-        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0})
+        closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0}) ∧
+      (strict = true → irreducible h m F)
   let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>
     Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)
   let radialFactor := fun (m j : ℕ) (r : ℝ) =>
@@ -65,15 +74,19 @@ def wishpool_target_prop : Prop :=
     ∀ (n : ℕ) (p : Plane), ∃ ε B : ℝ, 0 < ε ∧
       ∀ z : Phase, z.1 ≠ (0, 0) → ‖z - ((0, 0), p)‖ < ε →
         ‖iteratedFDeriv ℝ n G z‖ ≤ B
-  let criterion := fun (h : ℝ → ℝ) (m : ℕ) =>
+  let criterion := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>
     ∃ k : ℕ, 0 < k ∧
       ∃ c : Fin (m + 1) → ℂ, (∃ j, c j ≠ 0) ∧
         let a := coefficients h m k c
+        let mode : Phase → ℝ := fun z =>
+          let P := Finset.sum (Finset.range (m + 1)) (fun j =>
+            a j z.1.1 * Complex.ofReal (z.2.1 ^ (m - j) * z.2.2 ^ j))
+          (Complex.exp (Complex.I * Complex.ofReal ((k : ℝ) * z.1.2)) * P).re
         (∀ r ∈ polar,
           angularFactor h k r * a m r + radialFactor m (m + 1) r * a (m - 1) r = 0) ∧
-        ∀ north : Bool, boundedAtPole (fun z =>
+        (∀ north : Bool, boundedAtPole (fun z =>
           let q := chartCoordinates h north z
-          let P := Finset.sum (Finset.range (m + 1)) (fun j =>
-            a j q.1 * Complex.ofReal (q.2.1 ^ (m - j) * q.2.2 ^ j))
-          (((chartDirection z.1) ^ k) * P).re)
-  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → (hasIntegral h m ↔ criterion h m)
+          mode ((q.1, Complex.arg (chartDirection z.1)), q.2))) ∧
+        (strict = true → irreducible h m mode)
+  ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → ∀ strict : Bool,
+    (hasIntegral h m strict ↔ criterion h m strict)
