@@ -6,7 +6,7 @@ def wishpool_target_prop : Prop :=
   let polar : Set ℝ := Set.Ioo 0 Real.pi
   let meridian := fun (h : ℝ → ℝ) (r : ℝ) => 1 + h (Real.cos r)
   let tannery := fun (h : ℝ → ℝ) =>
-    ContDiffOn ℝ ⊤ h (Set.Icc (-1) 1) ∧
+    ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) h (Set.Icc (-1) 1) ∧
     (∀ x ∈ Set.Icc (-1) 1, h (-x) = -h x) ∧
     h (-1) = 0 ∧ h 1 = 0 ∧
     ∀ r ∈ Set.Icc 0 Real.pi, 0 < meridian h r
@@ -32,30 +32,30 @@ def wishpool_target_prop : Prop :=
       (v / Real.sin r ^ 2) * angleDerivative F z +
       (v ^ 2 * Real.cos r / (meridian h r * Real.sin r ^ 3)) *
         deriv (fun w => F (z.1, (w, v))) u
-  let integral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
+  let isHomogeneousIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
     (∃ a : ℕ → Plane → ℝ,
       (∀ j ∈ Finset.range (m + 1),
-        ContDiffOn ℝ ⊤ (a j) {q | q.1 ∈ polar} ∧
+        ContDiffOn ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) (a j) {q | q.1 ∈ polar} ∧
         ∀ r ∈ polar, ∀ θ : ℝ, a j (r, θ + 2 * Real.pi) = a j (r, θ)) ∧
       ∀ z : Phase, z.1.1 ∈ polar →
         F z = Finset.sum (Finset.range (m + 1)) (fun j =>
           a j z.1 * z.2.1 ^ (m - j) * z.2.2 ^ j)) ∧
-    (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ ⊤ G ∧
+    (∀ north : Bool, ∃ G : Phase → ℝ, ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) G ∧
       ∀ z : Phase, z.1 ≠ (0, 0) →
         let q := chartCoordinates h north z
         G z = F ((q.1, Complex.arg (chartDirection z.1)), q.2)) ∧
     (∀ z : Phase, z.1.1 ∈ polar → flowDerivative h F z = 0)
-  let irreducible := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
+  let isIrreducibleIntegral := fun (h : ℝ → ℝ) (m : ℕ) (F : Phase → ℝ) =>
     ¬ ∃ (N : ℕ) (d : ℕ → ℕ) (P Q : ℕ → Phase → ℝ),
       (∀ j < N, 0 < d j ∧ d j < m ∧
-        integral h (d j) (P j) ∧ integral h (m - d j) (Q j)) ∧
+        isHomogeneousIntegral h (d j) (P j) ∧ isHomogeneousIntegral h (m - d j) (Q j)) ∧
       ∀ z : Phase, z.1.1 ∈ polar →
         F z = Finset.sum (Finset.range N) (fun j => P j z * Q j z)
   let hasIntegral := fun (h : ℝ → ℝ) (m : ℕ) (strict : Bool) =>
-    ∃ F : Phase → ℝ, integral h m F ∧
+    ∃ F : Phase → ℝ, isHomogeneousIntegral h m F ∧
       ({z : Phase | z.1.1 ∈ polar} ⊆
         closure {z : Phase | z.1.1 ∈ polar ∧ z.2.1 ≠ 0 ∧ angleDerivative F z ≠ 0}) ∧
-      (strict = true → irreducible h m F)
+      (strict = true → isIrreducibleIntegral h m F)
   let angularFactor := fun (h : ℝ → ℝ) (k : ℕ) (r : ℝ) =>
     Complex.I * Complex.ofReal ((k : ℝ) * meridian h r / Real.sin r ^ 2)
   let radialFactor := fun (m j : ℕ) (r : ℝ) =>
@@ -87,6 +87,6 @@ def wishpool_target_prop : Prop :=
         (∀ north : Bool, boundedAtPole (fun z =>
           let q := chartCoordinates h north z
           mode ((q.1, Complex.arg (chartDirection z.1)), q.2))) ∧
-        (strict = true → irreducible h m mode)
+        (strict = true → isIrreducibleIntegral h m mode)
   ∀ h : ℝ → ℝ, tannery h → ∀ m : ℕ, 4 ≤ m → ∀ strict : Bool,
     (hasIntegral h m strict ↔ criterion h m strict)
